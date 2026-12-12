@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { makeAdapter } from './adapter.js'
 import { AUTH_DOMAIN } from './config.js'
+import { overlay, loginUI, leaveLogin } from './login.js'
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL, KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e }
@@ -9,24 +10,10 @@ const nm = m => cap(m.display_name || m.username)
 const ctx = { uid: null, viewOwner: null }
 let sb, profile, adapter
 
-function overlay(msg) { const o = el('div', 'login'), f = el('form'); f.append(el('h2', '', 'Rekap Kas & Bank'), el('p', '', msg)); o.append(f); document.body.append(o); return [o, f] }
-
-function loginUI() {
-  return new Promise(res => {
-    const [o, f] = overlay('Masuk dengan username dan password Anda.')
-    const u = el('input'), p = el('input'), err = el('div', 'err'), b = el('button', 'btn pri', 'Masuk')
-    u.placeholder = 'Username'; u.autocomplete = 'username'; u.autocapitalize = 'none'
-    p.type = 'password'; p.placeholder = 'Password'; p.autocomplete = 'current-password'
-    f.append(u, p, err, b)
-    f.onsubmit = async e => {
-      e.preventDefault(); err.textContent = ''; b.disabled = true
-      const id = u.value.trim().toLowerCase(), email = id.includes('@') ? id : id + '@' + AUTH_DOMAIN
-      const { data, error } = await sb.auth.signInWithPassword({ email, password: p.value })
-      b.disabled = false
-      if (error || !data.session) { err.textContent = 'Username atau password salah.'; return }
-      o.remove(); res(data.session)
-    }
-  })
+const signIn = async (id, pw) => {
+  const email = id.includes('@') ? id : id + '@' + AUTH_DOMAIN
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pw })
+  return error || !data.session ? null : data.session
 }
 
 async function team(staff, sel) {
@@ -64,13 +51,14 @@ async function boot() {
   if (!URL_ || !KEY) { overlay('Isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY di file .env, lalu jalankan ulang.'); throw new Error('env') }
   sb = createClient(URL_, KEY)
   let { data: { session } } = await sb.auth.getSession()
-  while (!session) session = await loginUI()
+  while (!session) session = await loginUI(signIn)
   ctx.uid = ctx.viewOwner = session.user.id
   const { data: p } = await sb.from('profiles').select('*').eq('id', ctx.uid).maybeSingle()
   if (!p) { await sb.auth.signOut(); const [, f] = overlay('Akun belum memiliki profil. Hubungi admin.'); throw new Error('profile') }
   profile = p; adapter = makeAdapter(sb, ctx)
   await bar()
   document.body.classList.remove('locked')
+  leaveLogin()
   ;['tasks', 'todos', 'log', 'settings'].forEach(t => sb.channel('rt-' + t).on('postgres_changes', { event: '*', schema: 'public', table: t }, () => adapter.refresh(t)).subscribe())
   document.addEventListener('visibilitychange', () => { if (!document.hidden) adapter.refreshAll() })
 }

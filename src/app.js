@@ -203,6 +203,7 @@ function lay(){
   if(ks.length<2)return;
   const cols=el('div','cols'),L=el('div','col'),R=el('div','col');cols.append(L,R);m.insertBefore(cols,ks[0]);
   ks.forEach((k,i)=>(i%2?R:L).append(k));
+  if(ks.length%2){const last=ks[ks.length-1];last.classList.add('solo');m.insertBefore(last,cols.nextSibling)}
 }
 const cj=v=>Array.isArray(v)?'['+v.map(cj)+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+cj(v[k])).join(',')+'}':JSON.stringify(v);
 const swap=(a,i,j)=>{const o=[...a];[o[i],o[j]]=[o[j],o[i]];return o};
@@ -264,6 +265,7 @@ $('fv').onclick=async()=>{
   if($('fall').checked&&pend.length){const ot=accounts().filter(x=>x!==a);for(const x of ot){const e=tasks.get(tid(yr,mo,x));await save({id:e&&e.id,account:x,month:mo,year:yr,status:e?e.status:'belum',note:e?e.note:'',pending:[...new Set([...P(e),...pend.filter(d=>!D(e).includes(d))])],done:D(e)},null,true)}toast('Diterapkan ke '+(ot.length+1)+' rekening')}
 };
 addEventListener('scroll',()=>$('cmp').classList.toggle('s',scrollY>190&&(mode==='po'||view==='month')),{passive:true});
+if(window.matchMedia&&matchMedia('(hover:hover)').matches)document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.card');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}},{passive:true});
 render();
 (async()=>{
   try{db=window.claude?await claude.use('db'):null}catch(e){db=null}
