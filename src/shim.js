@@ -18,9 +18,17 @@ function loginUI() {
     f.append(u, p, err, b)
     f.onsubmit = async e => {
       e.preventDefault(); err.textContent = ''; b.disabled = true
-      const { data, error } = await sb.auth.signInWithPassword({ email: u.value.trim().toLowerCase() + '@' + AUTH_DOMAIN, password: p.value })
+      const id = u.value.trim().toLowerCase(), email = id.includes('@') ? id : id + '@' + AUTH_DOMAIN
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: p.value })
       b.disabled = false
-      if (error || !data.session) { err.textContent = 'Username atau password salah.'; return }
+      if (error || !data.session) {
+        const m = ((error && error.message) || '').toLowerCase()
+        err.textContent = m.includes('not confirmed') ? 'Akun belum dikonfirmasi. Di dashboard Supabase, buka Authentication > Users lalu klik Confirm user.'
+          : m.includes('invalid login') ? 'Username atau password salah. Email yang dicoba: ' + email
+          : m.includes('api key') || m.includes('apikey') ? 'Kunci Supabase (anon key) di .env tidak valid.'
+          : 'Gagal masuk: ' + ((error && error.message) || 'tidak diketahui')
+        return
+      }
       o.remove(); res(data.session)
     }
   })

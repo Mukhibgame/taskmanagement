@@ -49,3 +49,10 @@ Deploy: unggah repo ke Vercel / Netlify / Cloudflare Pages, isi dua variabel
 - `src/adapter.js` jembatan ke tabel Supabase
 - `src/shim.js`   login, pilih staf (atasan), ringkasan tim, sinkron realtime
 - `schema.sql`    tabel + aturan keamanan
+
+## Jika gagal masuk
+Layar login menampilkan penyebabnya:
+- **"Username atau password salah. Email yang dicoba: ..."**: di Authentication > Users, email akun harus sama persis
+  dengan email yang dicoba itu. Kalau akun dibuat dengan email lain (mis. budi@gmail.com), ketik email lengkap itu di kolom username.
+- **"Akun belum dikonfirmasi"**: klik Confirm user pada akun tersebut (atau buat ulang dengan Auto Confirm dicentang).
+- **"Kunci Supabase ... tidak valid"**: periksa `VITE_SUPABASE_ANON_KEY` di `.env` (atau di environment hosting), lalu build ulang.
