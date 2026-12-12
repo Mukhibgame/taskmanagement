@@ -15,7 +15,7 @@ function shell() {
   const o = el('div', 'login')
   o.innerHTML = '<div class="lg-bg"><i></i><i></i><i></i></div>'
   const f = el('form', 'lg-card')
-  f.innerHTML = '<div class="lg-logo">' + svg(P.bank, 30) + '</div><h2>Rekap Kas &amp; Bank</h2>'
+  f.innerHTML = '<div class="lg-logo"><img src="/icons/logo.png" alt="" width="84" height="84"></div><h2>Rekap Kas &amp; Bank</h2>'
   o.append(f); document.body.append(o)
   return [o, f]
 }

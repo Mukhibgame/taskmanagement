@@ -56,3 +56,12 @@ Layar login menampilkan penyebabnya:
   dengan email yang dicoba itu. Kalau akun dibuat dengan email lain (mis. budi@gmail.com), ketik email lengkap itu di kolom username.
 - **"Akun belum dikonfirmasi"**: klik Confirm user pada akun tersebut (atau buat ulang dengan Auto Confirm dicentang).
 - **"Kunci Supabase ... tidak valid"**: periksa `VITE_SUPABASE_ANON_KEY` di `.env` (atau di environment hosting), lalu build ulang.
+
+## Pasang sebagai aplikasi (PWA)
+Setelah di-deploy (HTTPS), buka dari HP atau PC:
+- Android/Chrome/Edge: menu titik tiga > **Instal aplikasi** (atau Pengaturan di dalam aplikasi > **Pasang aplikasi**).
+- iPhone/iPad (Safari): **Bagikan > Tambah ke Layar Utama**.
+
+Ikon ada di `public/icons/` (dari logo clipboard). Service worker (`public/sw.js`) menyimpan cangkang aplikasi agar tetap terbuka
+saat sinyal buruk; data tetap diambil langsung dari Supabase, jadi **mengisi catatan membutuhkan koneksi internet**.
+Setiap kali Anda mengubah tampilan dan deploy ulang, naikkan angka `V` di `public/sw.js` (mis. `kasbank-v2`) agar cache lama diganti.

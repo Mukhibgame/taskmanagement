@@ -187,3 +187,8 @@ h1 small{min-height:34px}
 .qb svg{margin:0}.qb:hover{background:var(--ok);border-color:var(--ok);color:#fff;transform:scale(1.08)}.qb:active{transform:scale(.92)}
 .card.empty .hd{padding-right:46px}
 body.ro .qb{display:none}
+
+/* logo di jendela login */
+.lg-logo{width:84px;height:84px;border-radius:0;background:none;box-shadow:none;animation:lgbob 4s ease-in-out infinite}
+.lg-logo::after{display:none}.lg-logo img{display:block;width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(30,70,170,.35))}
+@keyframes lgbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}

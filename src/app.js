@@ -229,11 +229,18 @@ const mrow=(ic,t,f)=>{const b=ib(ic,t,'mrow');b.onclick=f;return b};
 const back=()=>{const b=el('button','btn','Kembali');b.onclick=menu;return b};
 const setTh=v=>{v?document.documentElement.dataset.theme=v:delete document.documentElement.dataset.theme;try{v?localStorage.setItem('th',v):localStorage.removeItem('th')}catch(e){}};
 try{const v=localStorage.getItem('th');if(v)document.documentElement.dataset.theme=v}catch(e){}
-const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null,eff=()=>document.documentElement.dataset.theme||(mq&&mq.matches?'dark':'light'),thmUI=()=>$('thm').classList.toggle('on',eff()==='light');
+const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null,eff=()=>document.documentElement.dataset.theme||(mq&&mq.matches?'dark':'light'),thmUI=()=>{$('thm').classList.toggle('on',eff()==='light');const tc=document.getElementById('tc');if(tc)tc.content=eff()==='dark'?'#0e121b':'#f3f5fb'};
 $('thm').onclick=()=>{const b=$('thm'),h=document.documentElement;h.classList.add('tr');setTh(eff()==='light'?'dark':'light');thmUI();b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');setTimeout(()=>h.classList.remove('tr'),450)};
 if(mq&&mq.addEventListener)mq.addEventListener('change',thmUI);thmUI();
+const standalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+function install(){
+  if(window.__bip){const p=window.__bip;window.__bip=null;p.prompt();return}
+  const li=t=>{const d=el('div','hint',t);d.style.fontSize='14px';return d};
+  s3('Pasang aplikasi',li('Android / Chrome / Edge: buka menu \u22ee (titik tiga) lalu pilih "Instal aplikasi" atau "Tambahkan ke layar utama".'),li('iPhone / iPad (Safari): ketuk tombol Bagikan, lalu "Tambah ke Layar Utama".'),li('Setelah terpasang, aplikasi terbuka layar penuh dari ikon di layar utama.'),back());
+}
+const instRows=()=>standalone()?[]:[mrow('dl','Pasang aplikasi',install)];
 function menu(){
-  s3('Pengaturan',mrow('sliders','Kelola rekening',accMgr),mrow('clock','Riwayat perubahan',hist),mrow('doc','Laporan & unduh',report),mrow('bulb','Tema ikuti perangkat',()=>{setTh('');thmUI();toast('Tema mengikuti perangkat')}),el('div','hint',ro?'Anda dalam mode baca saja.':'Untuk PDF: tekan Ctrl+P (atau menu Cetak), lalu pilih Simpan sebagai PDF.'));
+  s3('Pengaturan',mrow('sliders','Kelola rekening',accMgr),mrow('clock','Riwayat perubahan',hist),mrow('doc','Laporan & unduh',report),mrow('bulb','Tema ikuti perangkat',()=>{setTh('');thmUI();toast('Tema mengikuti perangkat')}),...instRows(),el('div','hint',ro?'Anda dalam mode baca saja.':'Untuk PDF: tekan Ctrl+P (atau menu Cetak), lalu pilih Simpan sebagai PDF.'));
 }
 function accMgr(){
   const list=allAcc(),w=el('div');
