@@ -97,7 +97,7 @@ header{gap:8px}h1{flex:1}.gear{border:0;background:var(--card);color:var(--ink);
 .sk{height:76px;background:linear-gradient(90deg,var(--card) 25%,var(--line) 37%,var(--card) 63%);background-size:400% 100%;animation:shim 1.4s infinite}
 body.ro .nav .add,body.ro .acts,body.ro .qa{display:none}
 @keyframes shim{0%{background-position:100% 0}100%{background-position:0 0}}
-@media (min-width:900px){.wrap{max-width:1040px}#main{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#main .card{margin-bottom:0}#main>.row,#main>.none{grid-column:1/-1}}
+@media (min-width:900px){.wrap{max-width:1040px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.col{display:flex;flex-direction:column;gap:12px;min-width:0}.col .card{margin:0}}
 @media print{.nav,.pills,.tools,.cmp,.mode,.gear,.acts,.toast,.ov{display:none!important}body::before{display:none}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}.slide{grid-template-rows:1fr!important}.slide>.in{opacity:1!important}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes pop{from{opacity:0;transform:scale(.6)}}@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(70px);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

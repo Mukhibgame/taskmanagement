@@ -46,7 +46,7 @@ function count(e,to,suf=''){const from=+e.dataset.v||0;e.dataset.v=to;const t0=p
 function ok(t,a){if(fA!=='all'&&a!==fA)return false;if(fS!=='all'&&(!t||t.status!==fS))return false;
   if(q&&!(a.toLowerCase().includes(q)||(t&&(t.note||'').toLowerCase().includes(q))))return false;return true}
 
-function render(){
+function render0(){
   $('ta').style.display=mode==='kas'?'':'none';
   $('mk').className=mode==='kas'?'on':'';$('mp').className=mode==='po'?'on':'';$('yrw').style.display=mode==='kas'?'':'none';
   if(mode==='po'){renderPo();an=false;return}
@@ -194,6 +194,16 @@ $('pv2').onclick=async()=>{
   try{await dput(pf.id||'t'+Date.now().toString(36),{title,cat:$('ps').value.trim(),due:$('pd').value,acct:$('pr').value,mon:$('pm').value===''?-1:+$('pm').value,yr:year,items,note:$('pc2').value.trim(),done:!!pf.done,created:pf.created||Date.now()});$('ov2').classList.remove('show');toast('Tugas tersimpan')}catch(e){toast('Gagal menyimpan')}
 };
 /* ===== v3: perhatian, rekening, riwayat, laporan, pengaturan ===== */
+function render(){render0();lay()}
+const wideMq=window.matchMedia?matchMedia('(min-width:900px)'):null;
+if(wideMq&&wideMq.addEventListener)wideMq.addEventListener('change',()=>render());
+function lay(){
+  if(!wideMq||!wideMq.matches)return;
+  const m=$('main'),ks=[...m.children].filter(c=>c.classList.contains('card')&&!c.classList.contains('wide')&&!c.classList.contains('sk'));
+  if(ks.length<2)return;
+  const cols=el('div','cols'),L=el('div','col'),R=el('div','col');cols.append(L,R);m.insertBefore(cols,ks[0]);
+  ks.forEach((k,i)=>(i%2?R:L).append(k));
+}
 const cj=v=>Array.isArray(v)?'['+v.map(cj)+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+cj(v[k])).join(',')+'}':JSON.stringify(v);
 const swap=(a,i,j)=>{const o=[...a];[o[i],o[j]]=[o[j],o[i]];return o};
 const skel=()=>{const m=$('main');m.textContent='';for(let i=0;i<4;i++)m.append(el('div','card sk'))};
