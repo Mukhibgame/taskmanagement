@@ -168,3 +168,16 @@ html.tr,html.tr *{transition:background-color .35s,color .35s,border-color .35s,
 .lg-card.shake{animation:lgshake .45s}
 @keyframes lgshake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 .lg-credit{text-align:center;color:var(--mute);font-size:12.5px;margin-top:2px}.lg-credit b{color:var(--ink)}
+
+/* ===== transisi halus antar mode & tab ===== */
+header{view-transition-name:hdr;min-height:62px}.nav{view-transition-name:nav}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+html[data-dir="l"]::view-transition-old(root){animation-name:vt-out-l}html[data-dir="l"]::view-transition-new(root){animation-name:vt-in-l}
+html[data-dir="r"]::view-transition-old(root){animation-name:vt-out-r}html[data-dir="r"]::view-transition-new(root){animation-name:vt-in-r}
+html[data-dir="f"]::view-transition-old(root){animation-name:vt-out-f}html[data-dir="f"]::view-transition-new(root){animation-name:vt-in-f}
+@keyframes vt-out-l{to{opacity:0;transform:translateX(-26px)}}@keyframes vt-in-l{from{opacity:0;transform:translateX(26px)}}
+@keyframes vt-out-r{to{opacity:0;transform:translateX(26px)}}@keyframes vt-in-r{from{opacity:0;transform:translateX(-26px)}}
+@keyframes vt-out-f{to{opacity:0}}@keyframes vt-in-f{from{opacity:0;transform:translateY(8px)}}
+.ttl-in{display:inline-block;animation:ttlin .5s cubic-bezier(.2,.8,.2,1)}@keyframes ttlin{from{opacity:0;transform:translateY(8px)}}
+.hero.alt{background:linear-gradient(135deg,#8a5cff,#5b6cff 52%,#e0559a);box-shadow:0 14px 34px rgba(138,92,255,.38)}
+h1 small{min-height:34px}
