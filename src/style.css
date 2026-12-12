@@ -112,3 +112,12 @@ body.ro .nav .add,body.ro .acts,body.ro .qa{display:none}
 body.locked>*:not(.login){display:none}
 body.locked::after{content:"";position:fixed;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border:3px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+.nav{max-width:calc(100vw - 20px)}.nav button{white-space:nowrap;flex:none}.nav .add{flex:none;width:52px;min-width:52px;height:52px}
+@media (max-width:400px){.nav{gap:2px;padding:5px}.nav button{padding:11px 11px;font-size:12.5px}.nav .add{margin:0 2px}}
+h1 small{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.yr{padding:2px;color:var(--ink)}.yr button{width:26px;height:26px;font-size:15px}.yr b{min-width:40px;font-size:13px}
+.thm svg{transition:opacity .3s,fill .3s,filter .3s}.thm:not(.on) svg{opacity:.55}.thm.on{color:#b57a00}.thm.on svg{fill:#ffd54a;filter:drop-shadow(0 0 5px rgba(255,190,30,.7))}
+.thm.pulse svg{animation:bulb .5s}@keyframes bulb{0%{transform:scale(.8) rotate(-12deg)}50%{transform:scale(1.28) rotate(8deg)}100%{transform:none}}
+html.tr,html.tr *{transition:background-color .35s,color .35s,border-color .35s,box-shadow .35s!important}
+
+.noan{animation:none!important}
