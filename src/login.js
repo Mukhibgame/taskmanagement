@@ -19,7 +19,7 @@ function shell() {
   o.append(f); document.body.append(o)
   return [o, f]
 }
-const credit = () => { const d = el('div', 'lg-credit'); d.innerHTML = 'Crafted by <b>@mukhib</b>'; return d }
+const credit = () => { const d = el('div', 'lg-credit'); d.innerHTML = 'Crafted by <b>@mukhibcan</b>'; return d }
 
 export function overlay(msg) { const [o, f] = shell(); f.append(el('p', '', msg), credit()); return [o, f] }
 

@@ -34,7 +34,7 @@ async function team(staff, sel) {
 
 async function bar() {
   const b = el('div', 'who'), out = el('button', 'wb', 'Keluar')
-  b.append(el('span', '', nm(profile) + ' \u00b7 ' + (profile.role === 'atasan' ? 'atasan (baca saja)' : 'staf')))
+  b.append(el('span', '', 'Halo, ' + nm(profile) + (profile.role === 'atasan' ? ' \u00b7 mode pantau (baca saja)' : '')))
   if (profile.role === 'atasan') {
     const { data: staff } = await sb.from('profiles').select('id,username,display_name').eq('role', 'staf').order('username')
     const sel = el('select'); (staff || []).forEach(m => sel.append(new Option(nm(m), m.id)))

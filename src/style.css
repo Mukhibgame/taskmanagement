@@ -181,3 +181,9 @@ html[data-dir="f"]::view-transition-old(root){animation-name:vt-out-f}html[data-
 .ttl-in{display:inline-block;animation:ttlin .5s cubic-bezier(.2,.8,.2,1)}@keyframes ttlin{from{opacity:0;transform:translateY(8px)}}
 .hero.alt{background:linear-gradient(135deg,#8a5cff,#5b6cff 52%,#e0559a);box-shadow:0 14px 34px rgba(138,92,255,.38)}
 h1 small{min-height:34px}
+
+/* kartu kosong: tombol "Tandai beres" jadi ikon di kanan, tinggi kartu sama dengan yang lain */
+.qb{position:absolute;right:14px;top:18px;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--mute);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.qb svg{margin:0}.qb:hover{background:var(--ok);border-color:var(--ok);color:#fff;transform:scale(1.08)}.qb:active{transform:scale(.92)}
+.card.empty .hd{padding-right:46px}
+body.ro .qb{display:none}
