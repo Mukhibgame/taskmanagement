@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Rekap Kas &amp; Bank</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6cff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2 20 7H4z'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Rekap Kas &amp; Bank<small id="sub"></small></h1>
+    <div class="yr" id="yrw"><button id="py" aria-label="Tahun sebelumnya">‹</button><b id="yl"></b><button id="ny" aria-label="Tahun berikutnya">›</button></div><button class="gear" id="gear" aria-label="Pengaturan"><i data-i="sliders"></i></button></header>
+  <div id="banner" class="banner">Menyambungkan penyimpanan…</div>
+  <div class="mode"><button id="mk" class="on"><i data-i="wallet"></i>Kas &amp; Bank</button><button id="mp"><i data-i="list"></i>Tugas Lain</button></div>
+  <section class="hero" id="hero">
+    <div class="top"><div class="ring"><svg width="104" height="104" viewBox="0 0 120 120"><circle class="t" cx="60" cy="60" r="52"/><circle class="p" id="rp" cx="60" cy="60" r="52"/></svg><span id="pc">0%</span></div>
+      <div><h2 id="hm"></h2><p id="msg"></p><p id="ysum" style="opacity:.75;font-size:12.5px"></p></div></div>
+    <div class="stats"><div class="stat"><b id="nb">0</b><small id="sl1">Tgl belum</small></div><div class="stat"><b id="ns">0</b><small id="sl2">Tgl selesai</small></div><div class="stat"><b id="nr">0</b><small id="sl3">Rekening beres</small></div></div>
+  </section>
+  <div class="pills" id="pills"></div>
+  <div id="tools" class="tools">
+    <div class="row" id="chips"></div>
+    <div class="row"><select id="fa" aria-label="Filter rekening"></select><input id="q" type="search" placeholder="Cari catatan atau rekening…"></div>
+  </div>
+  <main id="main"></main>
+</div>
+<nav class="nav"><button id="tm" class="on">Bulanan</button><button id="ta">Perhatian<b id="ab" class="bdg"></b></button><button class="add" id="add" aria-label="Tambah catatan">+</button><button id="ty">Setahun</button></nav>
+<div class="ov" id="ov"><div class="sheet">
+  <h3 id="sht">Catatan baru</h3>
+  <label>Rekening / Kas<select id="fc"></select></label>
+  <div class="g2"><label>Bulan<select id="fm"></select></label><label>Tahun<input id="fy" type="number"></label></div>
+  <label>Tanggal (ketuk: belum → selesai → kosong)<div class="grid" id="gr"></div></label>
+  <div class="row"><button type="button" class="chip" id="qa">Semua tanggal</button><button type="button" class="chip" id="qc">Kosongkan</button><input id="qr" placeholder="Rentang: 1-5, 12, 28" style="flex:1;min-width:120px"><button type="button" class="chip" id="qg">Tambah</button></div>
+  <label class="ck"><input type="checkbox" id="fall"> Terapkan tanggal belum ini ke semua rekening di bulan ini</label>
+  <label>Status<div class="sts" id="fs"><button data-s="belum">Belum</button><button data-s="proses">Berjalan</button><button data-s="selesai">Selesai</button></div></label>
+  <label>Catatan / komentar<textarea id="fn" placeholder="mis. mutasi belum diunduh, menunggu bukti transfer"></textarea></label>
+  <div class="row"><button class="btn bad" id="fd" style="display:none">Hapus</button><button class="btn" id="fx">Batal</button><button class="btn pri" id="fv">Simpan</button></div>
+</div></div>
+<div class="ov" id="ov2"><div class="sheet">
+  <h3 id="pht">Tugas baru</h3>
+  <label>Judul tugas<input id="pn" placeholder="mis. Rekonsiliasi bank Desember"></label>
+  <div class="g2"><label>Kategori<input id="ps" list="dl" placeholder="opsional"><datalist id="dl"></datalist></label><label>Batas waktu<input id="pd" type="date"></label></div>
+  <div class="g2"><label>Terkait rekening<select id="pr"></select></label><label>Bulan terkait<select id="pm"></select></label></div>
+  <label>Yang masih kurang / langkah<div id="pi"></div><button type="button" class="btn" id="pa">+ Tambah poin</button></label>
+  <label>Catatan<textarea id="pc2" placeholder="Catatan atau komentar bebas"></textarea></label>
+  <div class="row"><button class="btn" id="px">Batal</button><button class="btn pri" id="pv2">Simpan</button></div>
+</div></div>
+<div class="ov" id="ov3"><div class="sheet" id="s3"></div></div>
+<div class="cmp" id="cmp"></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
