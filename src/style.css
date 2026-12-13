@@ -192,3 +192,9 @@ body.ro .qb{display:none}
 .lg-logo{width:84px;height:84px;border-radius:0;background:none;box-shadow:none;animation:lgbob 4s ease-in-out infinite}
 .lg-logo::after{display:none}.lg-logo img{display:block;width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(30,70,170,.35))}
 @keyframes lgbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* perpindahan mode/tab di HP: satu wadah memudar-menggeser (hanya transition, tanpa animasi ulang) */
+.wrap>:not(header){transition:opacity .24s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
+.wrap.sw-out>:not(header){opacity:0;transform:translateX(var(--sx,0px));transition-duration:.14s}
+.wrap.sw-pre>:not(header){opacity:0;transform:translateX(calc(var(--sx,0px)*-1));transition:none}
+.stat{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.22)}

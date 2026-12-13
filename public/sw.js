@@ -1,6 +1,6 @@
 // Service worker sederhana: membuat aplikasi bisa dipasang dan cangkangnya tetap terbuka saat sinyal buruk.
 // Permintaan ke Supabase (domain lain) tidak pernah disentuh, jadi data selalu segar dan aman.
-const V = 'kasbank-v1'
+const V = 'kasbank-v2'
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(['/', '/manifest.webmanifest', '/icons/icon-192.png'])).then(() => self.skipWaiting()))
 })

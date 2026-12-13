@@ -197,9 +197,18 @@ $('pv2').onclick=async()=>{
   try{await dput(pf.id||'t'+Date.now().toString(36),{title,cat:$('ps').value.trim(),due:$('pd').value,acct:$('pr').value,mon:$('pm').value===''?-1:+$('pm').value,yr:year,items,note:$('pc2').value.trim(),done:!!pf.done,created:pf.created||Date.now()});$('ov2').classList.remove('show');toast('Tugas tersimpan')}catch(e){toast('Gagal menyimpan')}
 };
 /* ===== v3: perhatian, rekening, riwayat, laporan, pengaturan ===== */
-function render(){render0();lay();ttl()}
+let noAn=false,swBusy=false;
+function render(){if(noAn)an=false;render0();lay();ttl()}
 function ttl(){const t=mode==='kas'?'Rekap Kas & Bank':'Tugas Lain',e=$('ttl');$('hero').classList.toggle('alt',mode==='po');if(e.textContent!==t){e.textContent=t;e.classList.remove('ttl-in');void e.offsetWidth;e.classList.add('ttl-in');document.title=t}}
-function vt(fn,dir){document.documentElement.dataset.dir=dir||'f';const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(document.startViewTransition&&!rm)document.startViewTransition(fn);else fn()}
+function vt(fn,dir){
+  const mm=q=>window.matchMedia&&matchMedia(q).matches,w=document.querySelector('.wrap');
+  if(mm('(prefers-reduced-motion: reduce)')||!w){fn();return}
+  if(document.startViewTransition&&mm('(hover:hover) and (pointer:fine)')){document.documentElement.dataset.dir=dir||'f';document.startViewTransition(fn);return}
+  // HP / layar sentuh: pudar-geser ringan pada satu wadah (tanpa animasi per kartu) agar mulus
+  if(swBusy){noAn=true;fn();noAn=false;return}
+  swBusy=true;w.style.setProperty('--sx',(dir==='l'?-16:dir==='r'?16:0)+'px');w.classList.add('sw-out');
+  setTimeout(()=>{noAn=true;fn();noAn=false;w.classList.add('sw-pre');w.classList.remove('sw-out');void w.offsetWidth;w.classList.remove('sw-pre');setTimeout(()=>{swBusy=false},340)},150)
+}
 const wideMq=window.matchMedia?matchMedia('(min-width:900px)'):null;
 if(wideMq&&wideMq.addEventListener)wideMq.addEventListener('change',()=>render());
 function lay(){
