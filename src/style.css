@@ -170,7 +170,7 @@ html.tr,html.tr *{transition:background-color .35s,color .35s,border-color .35s,
 .lg-credit{text-align:center;color:var(--mute);font-size:12.5px;margin-top:2px}.lg-credit b{color:var(--ink)}
 
 /* ===== transisi halus antar mode & tab ===== */
-header{view-transition-name:hdr;min-height:62px}.nav{view-transition-name:nav}
+header{min-height:62px}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 html[data-dir="l"]::view-transition-old(root){animation-name:vt-out-l}html[data-dir="l"]::view-transition-new(root){animation-name:vt-in-l}
 html[data-dir="r"]::view-transition-old(root){animation-name:vt-out-r}html[data-dir="r"]::view-transition-new(root){animation-name:vt-in-r}
@@ -224,3 +224,9 @@ body.ro .qb{display:none}
   .aura i:nth-child(1){width:36vw;height:36vw;left:-12vw;top:12vh;background:#00b8a9}
   .aura i:nth-child(2){width:34vw;height:34vw;right:-12vw;bottom:-6vh;background:#8a5cff;animation-duration:30s;animation-delay:-9s}
 }
+
+/* kartu "belum dicatat": permukaan dan garis putus-putus yang jelas, tinggi tetap sama dengan kartu lain */
+.card.empty{background:color-mix(in srgb,var(--card) 62%,transparent);border:1.5px dashed color-mix(in srgb,var(--mute) 55%,transparent);box-shadow:none;padding:12.5px}
+.card.empty:hover{border-color:var(--pri);background:color-mix(in srgb,var(--card) 82%,transparent)}
+.card.empty .qb{top:16.5px;right:12.5px}
+@media (min-width:900px){.card.empty{padding:14.5px}.qb{top:20px;right:16px}.card.empty .qb{top:18.5px;right:14.5px}}

@@ -203,8 +203,7 @@ function ttl(){const t=mode==='kas'?'Rekap Kas & Bank':'Tugas Lain',e=$('ttl');$
 function vt(fn,dir){
   const mm=q=>window.matchMedia&&matchMedia(q).matches,w=document.querySelector('.wrap');
   if(mm('(prefers-reduced-motion: reduce)')||!w){fn();return}
-  if(document.startViewTransition&&mm('(hover:hover) and (pointer:fine)')){document.documentElement.dataset.dir=dir||'f';document.startViewTransition(fn);return}
-  // HP / layar sentuh: pudar-geser ringan pada satu wadah (tanpa animasi per kartu) agar mulus
+  // pudar-geser ringan (HP dan PC) pada satu wadah (tanpa animasi per kartu) agar mulus
   if(swBusy){noAn=true;fn();noAn=false;return}
   swBusy=true;w.style.setProperty('--sx',(dir==='l'?-16:dir==='r'?16:0)+'px');w.classList.add('sw-out');
   setTimeout(()=>{noAn=true;fn();noAn=false;w.classList.add('sw-pre');w.classList.remove('sw-out');void w.offsetWidth;w.classList.remove('sw-pre');setTimeout(()=>{swBusy=false},340)},150)
