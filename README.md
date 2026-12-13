@@ -65,3 +65,9 @@ Setelah di-deploy (HTTPS), buka dari HP atau PC:
 Ikon ada di `public/icons/` (dari logo clipboard). Service worker (`public/sw.js`) menyimpan cangkang aplikasi agar tetap terbuka
 saat sinyal buruk; data tetap diambil langsung dari Supabase, jadi **mengisi catatan membutuhkan koneksi internet**.
 Setiap kali Anda mengubah tampilan dan deploy ulang, naikkan angka `V` di `public/sw.js` (mis. `kasbank-v2`) agar cache lama diganti.
+
+## Sesi login 24 jam
+- Setiap pengguna wajib **login ulang setiap 24 jam** sejak masuk (diperiksa saat aplikasi dibuka dan tiap menit). Setelah berakhir,
+  aplikasi keluar sendiri dan menampilkan pesan di layar login. Lamanya diatur di `src/config.js` (`SESSION_HOURS`).
+- Pemeriksaan di atas berjalan di browser. Untuk penegakan di **server** (tidak bisa dilewati), jalankan `session_limit.sql` (opsional, uji dulu).
+- Tombol **Keluar** hanya mengeluarkan perangkat itu; perangkat lain tetap masuk.

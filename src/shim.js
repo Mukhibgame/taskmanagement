@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { makeAdapter } from './adapter.js'
-import { AUTH_DOMAIN } from './config.js'
+import { AUTH_DOMAIN, SESSION_HOURS } from './config.js'
 import { overlay, loginUI, leaveLogin } from './login.js'
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL, KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -8,12 +8,24 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
 const nm = m => cap(m.display_name || m.username)
 const ctx = { uid: null, viewOwner: null }
+// Batas sesi: 24 jam sejak login, setelah itu wajib login lagi (dicek saat dibuka dan tiap menit).
+const LKEY = 'kb_login_at', MAXMS = SESSION_HOURS * 3600e3
+const stamp = () => { try { localStorage.setItem(LKEY, String(Date.now())) } catch (e) {} }
+const expired = () => { try { const t = +localStorage.getItem(LKEY); return !t || Date.now() - t > MAXMS } catch (e) { return false } }
+const NOTE = 'Sesi ' + SESSION_HOURS + ' jam berakhir. Masuk lagi untuk menjaga keamanan data.'
+async function endSession(flag) {
+  try { if (flag) sessionStorage.setItem('kb_expired', '1') } catch (e) {}
+  try { localStorage.removeItem(LKEY) } catch (e) {}
+  try { await sb.auth.signOut({ scope: 'local' }) } catch (e) {}
+  location.reload()
+}
 let sb, profile, adapter
 
 const signIn = async (id, pw) => {
   const email = id.includes('@') ? id : id + '@' + AUTH_DOMAIN
   const { data, error } = await sb.auth.signInWithPassword({ email, password: pw })
-  return error || !data.session ? null : data.session
+  if (error || !data.session) return null
+  stamp(); return data.session
 }
 
 async function team(staff, sel) {
@@ -43,7 +55,7 @@ async function bar() {
     const tm = el('button', 'wb', 'Ringkasan tim'); tm.onclick = () => team(staff || [], sel)
     b.append(sel, tm)
   }
-  out.onclick = async () => { await sb.auth.signOut(); location.reload() }
+  out.onclick = async () => { try { localStorage.removeItem(LKEY) } catch (e) {} await sb.auth.signOut({ scope: 'local' }); location.reload() }
   b.append(out); document.querySelector('.wrap header').after(b)
 }
 
@@ -51,7 +63,10 @@ async function boot() {
   if (!URL_ || !KEY) { overlay('Isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY di file .env, lalu jalankan ulang.'); throw new Error('env') }
   sb = createClient(URL_, KEY)
   let { data: { session } } = await sb.auth.getSession()
-  while (!session) session = await loginUI(signIn)
+  let note = null
+  if (session && expired()) { try { await sb.auth.signOut({ scope: 'local' }) } catch (e) {} try { localStorage.removeItem(LKEY) } catch (e) {} session = null; note = NOTE }
+  try { if (sessionStorage.getItem('kb_expired')) { sessionStorage.removeItem('kb_expired'); note = NOTE } } catch (e) {}
+  while (!session) session = await loginUI(signIn, note)
   ctx.uid = ctx.viewOwner = session.user.id
   const { data: p } = await sb.from('profiles').select('*').eq('id', ctx.uid).maybeSingle()
   if (!p) { await sb.auth.signOut(); const [, f] = overlay('Akun belum memiliki profil. Hubungi admin.'); throw new Error('profile') }
@@ -60,7 +75,8 @@ async function boot() {
   document.body.classList.remove('locked')
   leaveLogin()
   ;['tasks', 'todos', 'log', 'settings'].forEach(t => sb.channel('rt-' + t).on('postgres_changes', { event: '*', schema: 'public', table: t }, () => adapter.refresh(t)).subscribe())
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) adapter.refreshAll() })
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (expired()) endSession(true); else adapter.refreshAll() } })
+  setInterval(() => { if (expired()) endSession(true) }, 60000)
 }
 const ready = boot()
 ready.catch(() => {})
