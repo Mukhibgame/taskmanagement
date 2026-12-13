@@ -210,15 +210,20 @@ function vt(fn,dir){
   setTimeout(()=>{noAn=true;fn();noAn=false;w.classList.add('sw-pre');w.classList.remove('sw-out');void w.offsetWidth;w.classList.remove('sw-pre');setTimeout(()=>{swBusy=false},340)},150)
 }
 const wideMq=window.matchMedia?matchMedia('(min-width:900px)'):null;
-if(wideMq&&wideMq.addEventListener)wideMq.addEventListener('change',()=>render());
+const wide3Mq=window.matchMedia?matchMedia('(min-width:1180px)'):null;
+if(wideMq&&wideMq.addEventListener)wideMq.addEventListener('change',()=>{placeNav();render()});
+if(wide3Mq&&wide3Mq.addEventListener)wide3Mq.addEventListener('change',()=>render());
 function lay(){
-  if(!wideMq||!wideMq.matches)return;
-  const m=$('main'),ks=[...m.children].filter(c=>c.classList.contains('card')&&!c.classList.contains('wide')&&!c.classList.contains('sk'));
-  if(ks.length<2)return;
-  const cols=el('div','cols'),L=el('div','col'),R=el('div','col');cols.append(L,R);m.insertBefore(cols,ks[0]);
-  ks.forEach((k,i)=>(i%2?R:L).append(k));
-  if(ks.length%2){const last=ks[ks.length-1];last.classList.add('solo');m.insertBefore(last,cols.nextSibling)}
+  const c=wide3Mq&&wide3Mq.matches?3:wideMq&&wideMq.matches?2:1;if(c<2)return;
+  const m=$('main'),ks=[...m.children].filter(k=>k.classList.contains('card')&&!k.classList.contains('wide')&&!k.classList.contains('sk'));
+  if(!ks.length)return;
+  const full=Math.floor(ks.length/c)*c,head=ks.slice(0,full),rest=ks.slice(full);let anchor=null;
+  if(head.length){const cols=el('div','cols'),cs=Array.from({length:c},()=>el('div','col'));cols.style.setProperty('--c',c);cols.append(...cs);m.insertBefore(cols,ks[0]);head.forEach((k,i)=>cs[i%c].append(k));anchor=cols}
+  if(rest.length){const t=el('div','tail');t.style.setProperty('--r',rest.length);m.insertBefore(t,anchor?anchor.nextSibling:rest[0]);rest.forEach(k=>t.append(k))}
 }
+const navEl=document.querySelector('.nav'),hdrEl=document.querySelector('header');
+function placeNav(){if(wideMq&&wideMq.matches){if(navEl.parentElement!==hdrEl)hdrEl.insertBefore(navEl,hdrEl.querySelector('.hbtn'))}else if(navEl.parentElement!==document.body)document.body.append(navEl)}
+placeNav();
 const cj=v=>Array.isArray(v)?'['+v.map(cj)+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+cj(v[k])).join(',')+'}':JSON.stringify(v);
 const swap=(a,i,j)=>{const o=[...a];[o[i],o[j]]=[o[j],o[i]];return o};
 const skel=()=>{const m=$('main');m.textContent='';for(let i=0;i<4;i++)m.append(el('div','card sk'))};
