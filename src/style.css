@@ -237,3 +237,7 @@ body.ro .qb{display:none}
 .lg-ring{position:fixed;inset:0;z-index:101;pointer-events:none;background:radial-gradient(circle at var(--ox) var(--oy),transparent calc(var(--r) - 8px),rgba(255,255,255,.65) var(--r),transparent calc(var(--r) + 18px));animation:lgreveal 1.05s cubic-bezier(.65,0,.35,1) forwards}
 @keyframes lgreveal{0%{--r:0px;opacity:1}88%{opacity:1}100%{--r:160vmax;opacity:0}}
 @media (prefers-reduced-motion:reduce){.login.leave{-webkit-mask-image:none;mask-image:none;opacity:0}.lg-ring{display:none}}
+
+/* login lebih ringan di HP & berhenti bergerak saat sukses */
+.login.fin .lg-bg i{animation-play-state:paused}
+@media (max-width:900px){.lg-bg i{filter:blur(46px)}}

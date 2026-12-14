@@ -72,8 +72,7 @@ async function boot() {
   if (!p) { await sb.auth.signOut(); const [, f] = overlay('Akun belum memiliki profil. Hubungi admin.'); throw new Error('profile') }
   profile = p; adapter = makeAdapter(sb, ctx)
   await bar()
-  document.body.classList.remove('locked')
-  leaveLogin()
+  leaveLogin(() => document.body.classList.remove('locked'))
   ;['tasks', 'todos', 'log', 'settings'].forEach(t => sb.channel('rt-' + t).on('postgres_changes', { event: '*', schema: 'public', table: t }, () => adapter.refresh(t)).subscribe())
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (expired()) endSession(true); else adapter.refreshAll() } })
   setInterval(() => { if (expired()) endSession(true) }, 60000)

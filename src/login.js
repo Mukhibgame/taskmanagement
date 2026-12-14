@@ -73,22 +73,23 @@ export function loginUI(signIn, note) {
         u.classList.add('bad'); p.classList.add('bad')
         f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); p.value = ''; p.focus(); return
       }
-      f.classList.add('ok'); f.classList.remove('busy'); cur.okAt = Date.now(); res(ok)
+      f.classList.add('ok'); f.classList.remove('busy'); o.classList.add('fin'); cur.okAt = Date.now(); res(ok)
     }
     setTimeout(() => u.focus(), 900)
   })
 }
 
-// dipanggil setelah aplikasi siap: lingkaran dari tombol membesar dan menyingkap halaman utama
-export function leaveLogin() {
+// dipanggil setelah aplikasi siap. unlock() menampilkan aplikasi; baru dipanggil tepat saat pengungkapan dimulai,
+// jadi selama animasi centang tidak ada aplikasi di belakang jendela login (menghindari kedipan).
+export function leaveLogin(unlock) {
   const c = cur; cur = null
-  if (!c) return
+  if (!c) { unlock(); return }
   const wait = Math.max(0, 850 - (Date.now() - c.okAt))
   setTimeout(() => {
     const r = c.btn.getBoundingClientRect(), ox = (r.left + r.width / 2) + 'px', oy = (r.top + r.height / 2) + 'px'
     const ring = el('div', 'lg-ring')
     for (const n of [c.o, ring]) { n.style.setProperty('--ox', ox); n.style.setProperty('--oy', oy) }
-    document.body.append(ring); c.o.classList.add('leave')
+    unlock(); document.body.append(ring); c.o.classList.add('leave')
     setTimeout(() => { c.o.remove(); ring.remove() }, 1200)
   }, wait)
 }
