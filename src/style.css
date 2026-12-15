@@ -187,7 +187,6 @@ body.ro .qb{display:none}
 @media (min-width:900px){.card.empty{padding:14.5px}.qb{top:20px;right:16px}.card.empty .qb{top:18.5px;right:14.5px}}
 
 /* ===== jendela login (v2): kartu membuka dari tengah, tombol morph, pengungkapan lingkaran ===== */
-@property --r{syntax:'<length>';inherits:false;initial-value:0px}
 .login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;overflow:hidden;background:var(--bg)}
 .lg-bg{position:absolute;inset:0;overflow:hidden}
 .lg-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:lgfloat 18s ease-in-out infinite;translate:var(--px,0px) var(--py,0px);transition:translate .8s cubic-bezier(.2,.8,.2,1)}
@@ -233,11 +232,10 @@ body.ro .qb{display:none}
 .lg-card.shake{animation:lgshake .45s}
 @keyframes lgshake{20%,60%{translate:-9px 0}40%,80%{translate:9px 0}}
 .lg-credit{text-align:center;color:var(--mute);font-size:12.5px;margin-top:2px}.lg-credit b{color:var(--ink)}
-.login.leave{pointer-events:none;-webkit-mask-image:radial-gradient(circle at var(--ox,50%) var(--oy,50%),transparent var(--r),#000 calc(var(--r) + 2px));mask-image:radial-gradient(circle at var(--ox,50%) var(--oy,50%),transparent var(--r),#000 calc(var(--r) + 2px));animation:lgreveal 1.05s cubic-bezier(.65,0,.35,1) forwards}
-.lg-ring{position:fixed;inset:0;z-index:101;pointer-events:none;background:radial-gradient(circle at var(--ox) var(--oy),transparent calc(var(--r) - 8px),rgba(255,255,255,.65) var(--r),transparent calc(var(--r) + 18px));animation:lgreveal 1.05s cubic-bezier(.65,0,.35,1) forwards}
-@keyframes lgreveal{0%{--r:0px;opacity:1}88%{opacity:1}100%{--r:160vmax;opacity:0}}
-@media (prefers-reduced-motion:reduce){.login.leave{-webkit-mask-image:none;mask-image:none;opacity:0}.lg-ring{display:none}}
 
 /* login lebih ringan di HP & berhenti bergerak saat sukses */
 .login.fin .lg-bg i{animation-play-state:paused}
 @media (max-width:900px){.lg-bg i{filter:blur(46px)}}
+
+/* keluar dari login: memudar sederhana */
+.login.leave{opacity:0;pointer-events:none;transition:opacity .3s ease}
