@@ -227,8 +227,6 @@ body.ro .qb{display:none}
 .lg-card.ok .lg-btn .ck{opacity:1}.lg-card.ok .lg-btn .ck path{stroke-dasharray:30;stroke-dashoffset:30;animation:lgdraw .3s .05s forwards}
 @keyframes lgdraw{to{stroke-dashoffset:0}}
 @keyframes lgpulse{0%{box-shadow:0 0 0 0 rgba(22,179,122,.6)}100%{box-shadow:0 0 0 26px rgba(22,179,122,0)}}
-.lg-card.ok{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.lg-card.ok>:not(.lg-btn){opacity:0;transition:opacity .2s,transform .2s}
 .lg-card.shake{animation:lgshake .45s}
 @keyframes lgshake{20%,60%{translate:-9px 0}40%,80%{translate:9px 0}}
 .lg-credit{text-align:center;color:var(--mute);font-size:12.5px;margin-top:2px}.lg-credit b{color:var(--ink)}
@@ -239,4 +237,3 @@ body.ro .qb{display:none}
 
 /* keluar dari login: memudar sederhana */
 .login.leave{opacity:0;pointer-events:none;transition:opacity .25s ease}
-.login.leave *{animation:none!important}
