@@ -194,7 +194,7 @@ body.ro .qb{display:none}
 .lg-bg i:nth-child(2){width:42vmax;height:42vmax;right:-14vmax;top:8vmax;background:#5b6cff;animation-duration:22s;animation-delay:-6s}
 .lg-bg i:nth-child(3){width:38vmax;height:38vmax;left:12vmax;bottom:-18vmax;background:#9b5cff;animation-duration:26s;animation-delay:-11s}
 @keyframes lgfloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(4vmax,3vmax) scale(1.08)}66%{transform:translate(-3vmax,5vmax) scale(.95)}}
-.lg-card{position:relative;width:100%;max-width:380px;display:grid;gap:14px;padding:30px 24px 22px;border-radius:30px;background:var(--card);background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--line);box-shadow:0 30px 70px rgba(30,40,110,.28);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out,background-color .45s,border-color .45s,box-shadow .45s;animation:lgcard 1s .1s cubic-bezier(.65,0,.2,1) backwards}
+.lg-card{position:relative;width:100%;max-width:380px;display:grid;gap:14px;padding:30px 24px 22px;border-radius:30px;background:var(--card);background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--line);box-shadow:0 30px 70px rgba(30,40,110,.28);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out,background-color .25s,border-color .25s,box-shadow .25s;animation:lgcard 1s .1s cubic-bezier(.65,0,.2,1) backwards}
 @keyframes lgcard{from{clip-path:inset(43% 38% 43% 38% round 44px);opacity:0}25%{opacity:1}to{clip-path:inset(0 0 0 0 round 30px)}}
 .lg-card>*{animation:lgin .6s cubic-bezier(.2,.8,.2,1) backwards}
 .lg-card>:nth-child(1){animation-delay:.45s}.lg-card>:nth-child(2){animation-delay:.52s}.lg-card>:nth-child(3){animation-delay:.59s}.lg-card>:nth-child(4){animation-delay:.66s}.lg-card>:nth-child(5){animation-delay:.73s}.lg-card>:nth-child(6){animation-delay:.8s}.lg-card>:nth-child(7){animation-delay:.87s}.lg-card>:nth-child(8){animation-delay:.94s}.lg-card>:nth-child(9){animation-delay:1.01s}
@@ -223,12 +223,12 @@ body.ro .qb{display:none}
 .lg-btn .sp::before{content:"";width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .7s linear infinite}
 .lg-card.busy .lg-btn,.lg-card.ok .lg-btn{width:54px;border-radius:27px}
 .lg-card.busy .lg-btn .t,.lg-card.ok .lg-btn .t{opacity:0;transform:scale(.6)}.lg-card.busy .lg-btn .sp{opacity:1}
-.lg-card.ok .lg-btn{background:#16b37a;box-shadow:0 12px 26px rgba(22,179,122,.45);animation:lgpulse .9s .25s}
-.lg-card.ok .lg-btn .ck{opacity:1}.lg-card.ok .lg-btn .ck path{stroke-dasharray:30;stroke-dashoffset:30;animation:lgdraw .5s .15s forwards}
+.lg-card.ok .lg-btn{background:#16b37a;box-shadow:0 12px 26px rgba(22,179,122,.45);animation:lgpulse .5s}
+.lg-card.ok .lg-btn .ck{opacity:1}.lg-card.ok .lg-btn .ck path{stroke-dasharray:30;stroke-dashoffset:30;animation:lgdraw .3s .05s forwards}
 @keyframes lgdraw{to{stroke-dashoffset:0}}
 @keyframes lgpulse{0%{box-shadow:0 0 0 0 rgba(22,179,122,.6)}100%{box-shadow:0 0 0 26px rgba(22,179,122,0)}}
 .lg-card.ok{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.lg-card.ok>:not(.lg-btn){opacity:0;transition:opacity .35s,transform .35s}
+.lg-card.ok>:not(.lg-btn){opacity:0;transition:opacity .2s,transform .2s}
 .lg-card.shake{animation:lgshake .45s}
 @keyframes lgshake{20%,60%{translate:-9px 0}40%,80%{translate:9px 0}}
 .lg-credit{text-align:center;color:var(--mute);font-size:12.5px;margin-top:2px}.lg-credit b{color:var(--ink)}
@@ -238,4 +238,5 @@ body.ro .qb{display:none}
 @media (max-width:900px){.lg-bg i{filter:blur(46px)}}
 
 /* keluar dari login: memudar sederhana */
-.login.leave{opacity:0;pointer-events:none;transition:opacity .3s ease}
+.login.leave{opacity:0;pointer-events:none;transition:opacity .25s ease}
+.login.leave *{animation:none!important}

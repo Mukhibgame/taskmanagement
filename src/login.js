@@ -66,24 +66,25 @@ export function loginUI(signIn, note) {
       clearBad(); f.classList.add('busy'); btn.disabled = true
       const t0 = Date.now(); let ok = null
       try { ok = await signIn(u.value.trim().toLowerCase(), p.value) } catch (x) { ok = null }
-      const left = 650 - (Date.now() - t0); if (left > 0) await new Promise(r => setTimeout(r, left))   // beri waktu morph terlihat
+      const left = 350 - (Date.now() - t0); if (left > 0) await new Promise(r => setTimeout(r, left))   // beri waktu morph terlihat
       if (!ok) {
         f.classList.remove('busy'); btn.disabled = false; bad = true
         err.classList.remove('soft'); err.textContent = 'Username atau password salah.'
         u.classList.add('bad'); p.classList.add('bad')
         f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); p.value = ''; p.focus(); return
       }
-      f.classList.add('ok'); f.classList.remove('busy'); o.classList.add('fin'); cur.okAt = Date.now(); res(ok)
+      res(ok)   // tetap berputar (busy) sampai aplikasi siap; centang baru muncul di leaveLogin()
     }
     setTimeout(() => u.focus(), 900)
   })
 }
 
-// dipanggil setelah aplikasi siap. unlock() menampilkan aplikasi tepat saat jendela login mulai memudar,
-// jadi selama animasi centang tidak ada aplikasi di belakangnya (menghindari kedipan).
+// dipanggil setelah aplikasi siap: centang hijau sebentar, lalu jendela login dan aplikasi bertukar bersamaan.
+// unlock() menampilkan aplikasi tepat saat pemudaran dimulai (tidak ada aplikasi mengintip di belakang).
 export function leaveLogin(unlock) {
   const c = cur; cur = null
   if (!c) { unlock(); return }
-  const wait = Math.max(0, 750 - (Date.now() - c.okAt))
-  setTimeout(() => { unlock(); c.o.classList.add('leave'); setTimeout(() => c.o.remove(), 400) }, wait)
+  const f = c.o.querySelector('.lg-card')
+  f.classList.add('ok'); f.classList.remove('busy'); c.o.classList.add('fin')
+  setTimeout(() => { unlock(); c.o.classList.add('leave'); setTimeout(() => c.o.remove(), 300) }, 450)
 }
