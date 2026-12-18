@@ -60,7 +60,7 @@ function render0(){
   $('msg').textContent=a.p?a.p+' tanggal masih belum diinput':a.d?'Semua tanggal sudah beres':'Belum ada catatan bulan ini';
   $('ysum').textContent=yA.p+yA.d?'Setahun: '+Math.round(yA.d/(yA.p+yA.d)*100)+'% selesai':'';
   $('sub').textContent=inYear().length+' catatan di tahun '+year;
-  const pl=$('pills');pl.textContent='';
+  const pl=$('pills');pl.textContent='';pl.classList.remove('few');
   MO.forEach((n,i)=>{const g=agg(inMonth(i)),b=el('button','mp'+(i===sel&&view==='month'?' on':''),n);b.append(el('i',g.p?'p':g.d?'d':''));
     b.onclick=()=>{sel=i;view='month';an=true;render()};pl.append(b);if(i===sel&&first){first=false;setTimeout(()=>b.scrollIntoView({inline:'center',block:'nearest'}),50)}});
   $('tm').textContent='Bulanan';$('ty').textContent='Setahun';$('tm').className=view==='month'?'on':'';$('ta').className=view==='attn'?'on':'';$('ty').className=view==='year'?'on':'';
@@ -156,7 +156,7 @@ function renderPo(){
   if(pv==='open')[['','Semua'],['belum','Belum'],['proses','Berjalan']].forEach(([k,l])=>{const b=el('button','chip'+(fI===k?' on':''),l);b.onclick=()=>{fI=k;render()};ch.append(b)});
   const ob=el('button','chip',openG.size?'Tutup semua':'Buka semua');ob.onclick=()=>openAll(openG,ob);ch.append(ob);
   const cats=[...new Set(all.map(t=>t.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b));if(!cats.includes(pSup))pSup='all';
-  const pl=$('pills');pl.textContent='';pl.style.display='';
+  const pl=$('pills');pl.textContent='';pl.style.display='';pl.classList.add('few');
   ['all',...cats].forEach(c=>{const n=all.filter(t=>t.s!=='selesai'&&(c==='all'||t.cat===c)).length,b=el('button','mp'+(pSup===c?' on':''),c==='all'?'Semua':c);b.append(el('i',n?'p':''));b.onclick=()=>{pSup=c;an=true;render()};pl.append(b)});
   if(!ro){const ad=el('button','mp','+ Kategori');ad.onclick=()=>openPo();pl.append(ad)}
   const hay=t=>(t.title+' '+(t.cat||'')+' '+(t.note||'')+' '+t.items.map(i=>i.t).join(' ')).toLowerCase(),dk=t=>t.due||'9';
@@ -205,8 +205,18 @@ function vt(fn,dir){
   if(mm('(prefers-reduced-motion: reduce)')||!w){fn();return}
   // pudar-geser ringan (HP dan PC) pada satu wadah (tanpa animasi per kartu) agar mulus
   if(swBusy){noAn=true;fn();noAn=false;return}
-  swBusy=true;w.style.setProperty('--sx',(dir==='l'?-16:dir==='r'?16:0)+'px');w.classList.add('sw-out');
-  setTimeout(()=>{noAn=true;fn();noAn=false;w.classList.add('sw-pre');w.classList.remove('sw-out');void w.offsetWidth;w.classList.remove('sw-pre');setTimeout(()=>{swBusy=false},340)},150)
+  swBusy=true;const mn=$('main'),h1=mn.offsetHeight,far=scrollY>40;
+  w.style.setProperty('--sx',(dir==='l'?-14:dir==='r'?14:0)+'px');w.classList.add('sw-out');if(far)scrollTo({top:0,behavior:'smooth'});
+  setTimeout(()=>{
+    noAn=true;fn();noAn=false;const h2=mn.offsetHeight;
+    if(h1&&h2!==h1){   // tinggi daftar kartu berubah: animasikan agar bagian bawah tidak melompat
+      mn.style.overflow='hidden';mn.style.height=h1+'px';void mn.offsetHeight;
+      mn.style.transition='height .42s cubic-bezier(.2,.8,.2,1),opacity .24s ease,transform .32s cubic-bezier(.2,.8,.2,1)';mn.style.height=h2+'px';
+      setTimeout(()=>{mn.style.height='';mn.style.transition='';mn.style.overflow=''},470)
+    }
+    w.classList.add('sw-pre');w.classList.remove('sw-out');void w.offsetWidth;w.classList.remove('sw-pre');
+    setTimeout(()=>{swBusy=false},490)
+  },far?260:150)
 }
 const wideMq=window.matchMedia?matchMedia('(min-width:900px)'):null;
 const wide3Mq=window.matchMedia?matchMedia('(min-width:1180px)'):null;
@@ -216,7 +226,7 @@ function lay(){
   const c=wide3Mq&&wide3Mq.matches?3:wideMq&&wideMq.matches?2:1;if(c<2)return;
   const m=$('main'),ks=[...m.children].filter(k=>k.classList.contains('card')&&!k.classList.contains('wide')&&!k.classList.contains('sk'));
   if(!ks.length)return;
-  const full=Math.floor(ks.length/c)*c,head=ks.slice(0,full),rest=ks.slice(full);let anchor=null;
+  const full=ks.length<c?ks.length:Math.floor(ks.length/c)*c,head=ks.slice(0,full),rest=ks.slice(full);let anchor=null;
   if(head.length){const cols=el('div','cols'),cs=Array.from({length:c},()=>el('div','col'));cols.style.setProperty('--c',c);cols.append(...cs);m.insertBefore(cols,ks[0]);head.forEach((k,i)=>cs[i%c].append(k));anchor=cols}
   if(rest.length){const t=el('div','tail');t.style.setProperty('--r',rest.length);m.insertBefore(t,anchor?anchor.nextSibling:rest[0]);rest.forEach(k=>t.append(k))}
 }
@@ -269,14 +279,55 @@ function hist(){
   log.forEach(e=>{const r=el('div','hrow');r.append(el('b','',e.by),el('span','',' '+e.text),el('small','',new Date(e.at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));w.append(r)});
   s3('Riwayat perubahan',w,back());
 }
-const rep=()=>{const L=['Rekap Kas & Bank \u2014 '+FM[sel]+' '+year];accsFor(sel).forEach(a=>{const t=tasks.get(tid(year,sel,a));L.push('- '+a+': '+(!t?'belum dicatat':P(t).length?'belum tgl '+P(t).join(', '):'beres')+(t&&t.note?' ('+t.note.replace(/\s+/g,' ')+')':''))});return L.join('\n')};
-const csv=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"',R=[['Tahun','Bulan','Rekening','Status','Tanggal belum','Tanggal selesai','Catatan']];inYear().sort((a,b)=>a.month-b.month||allAcc().indexOf(a.account)-allAcc().indexOf(b.account)).forEach(t=>R.push([t.year,FM[t.month],t.account,SL[t.status],P(t).join(' '),D(t).join(' '),t.note||'']));return '\ufeff'+R.map(r=>r.map(q).join(',')).join('\r\n')};
+// ===== Laporan & unduh (Excel siap cetak, bisa difilter rekening / kategori) =====
+const rp={type:'kas',scope:'month',status:'all',accs:new Set(),cats:new Set()};
+const rg=a=>{const s=[...new Set(a)].sort((x,y)=>x-y),o=[];for(let i=0;i<s.length;){let j=i;while(j+1<s.length&&s[j+1]===s[j]+1)j++;o.push(j-i>=2?s[i]+'-'+s[j]:s.slice(i,j+1).join(', '));i=j+1}return o.join(', ')};
+const STN={all:'semua',belum:'belum selesai',selesai:'selesai'},stOk=s=>rp.status==='all'||(rp.status==='belum'?s!=='selesai':s==='selesai'),who=()=>me&&me.name||'';
+function kasPayload(){
+  const m=rp.scope==='month',pick=rp.accs.size>0;
+  const has=a=>[...tasks.values()].some(t=>t.account===a&&t.year===year&&(!m||t.month===sel));
+  const accs=allAcc().filter(a=>!cfg.arch.includes(a)||has(a)),list=pick?accs.filter(a=>rp.accs.has(a)):accs,rows=[];
+  if(m)list.forEach(a=>{const t=tasks.get(tid(year,sel,a)),s=t?t.status:'kosong';if(stOk(s))rows.push({month:sel,account:a,status:s,pending:P(t),done:D(t),note:t&&t.note||''})});
+  else[...tasks.values()].filter(t=>t.year===year&&list.includes(t.account)&&stOk(t.status)).forEach(t=>rows.push({month:t.month,account:t.account,status:t.status,pending:P(t),done:D(t),note:t.note||''}));
+  return{who:who(),scope:m?'month':'year',year,month:sel,accounts:list,rows,filtered:pick||rp.status!=='all',filterText:'Rekening: '+(pick?list.join(', '):'semua')+'  \u00b7  Status: '+STN[rp.status]};
+}
+function todoPayload(){
+  const pick=rp.cats.size>0,items=[...docs.values()].map(t=>{const it=t.items||[];return{...t,items:it,s:tst({items:it,done:t.done})}})
+    .filter(t=>(!pick||rp.cats.has(t.cat||''))&&stOk(t.s))
+    .map(t=>({title:t.title,cat:t.cat||'',acct:t.acct||'',mon:t.mon,yr:t.yr,due:t.due||'',status:t.s,missing:t.items.filter(i=>!i.done).map(i=>i.t),fulfilled:t.items.filter(i=>i.done).map(i=>i.t),note:t.note||''}));
+  return{who:who(),status:rp.status,cats:[...rp.cats],filterText:'Kategori: '+(pick?[...rp.cats].map(c=>c||'Tanpa kategori').join(', '):'semua')+'  \u00b7  Status: '+STN[rp.status],items};
+}
+function repText(){
+  if(rp.type==='kas'){const p=kasPayload(),L=['Rekap Kas & Bank \u2014 '+(p.scope==='month'?FM[sel]+' '+year:'Tahun '+year)];let cm=-1;
+    [...p.rows].sort((a,b)=>a.month-b.month).forEach(r=>{if(p.scope==='year'&&r.month!==cm){cm=r.month;L.push('',FM[cm])}L.push('- '+r.account+': '+(r.status==='kosong'?'belum dicatat':r.pending.length?'belum tgl '+rg(r.pending):'beres')+(r.note?' ('+r.note.replace(/\s+/g,' ')+')':''))});return L.join('\n')}
+  const p=todoPayload(),L=['Tugas Lain \u2014 '+p.filterText];
+  p.items.forEach(t=>L.push('- '+t.title+' ['+({belum:'belum',proses:'berjalan',selesai:'selesai'}[t.status])+']'+(t.cat?' ('+t.cat+')':'')+(t.missing.length?' \u2014 kurang: '+t.missing.join(', '):'')));return L.join('\n')
+}
 function report(){
-  const ta=el('textarea');ta.readOnly=true;ta.value=rep();ta.style.minHeight='190px';
-  const r=el('div','row'),cp=ib('doc','Salin teks','btn'),ex=ib('dl','Unduh CSV '+year,'btn');
-  cp.onclick=()=>{ta.select();navigator.clipboard?.writeText(ta.value).then(()=>toast('Laporan tersalin')).catch(()=>toast('Tekan lama teks untuk menyalin'))};
-  ex.onclick=async()=>{try{const d=await claude.use('downloads');if(!d)return toast('Unduhan belum tersedia');await d.save({filename:'rekap-kas-bank-'+year+'.csv',data:csv()})}catch(e){toast('Unduhan dibatalkan')}};
-  r.append(cp,ex);s3('Laporan '+FM[sel]+' '+year,ta,r,el('div','hint','File CSV bisa dibuka langsung di Excel.'),back());
+  const w=el('div');w.style.cssText='display:grid;gap:14px';
+  const grp=(label,node)=>{const l=el('div');l.append(el('div','rl',label),node);return l};
+  const chips=(opts,on,tap)=>{const r=el('div','rchips');opts.forEach(([v,t])=>{const b=el('button','chip'+(on(v)?' on':''),t);b.type='button';b.onclick=()=>{tap(v);report()};r.append(b)});return r};
+  const multi=(set,vals)=>chips([['*','Semua'],...vals],v=>v==='*'?!set.size:set.has(v),v=>{if(v==='*')set.clear();else set.has(v)?set.delete(v):set.add(v)});
+  w.append(grp('Jenis laporan',chips([['kas','Kas & Bank'],['todo','Tugas Lain']],v=>rp.type===v,v=>{rp.type=v})));
+  if(rp.type==='kas'){
+    w.append(grp('Periode',chips([['month',FM[sel]+' '+year],['year','Setahun '+year]],v=>rp.scope===v,v=>{rp.scope=v})));
+    w.append(grp('Rekening (pilih satu atau lebih)',multi(rp.accs,allAcc().filter(a=>!cfg.arch.includes(a)).map(a=>[a,a]))));
+  }else{
+    const cs=[...new Set([...docs.values()].map(t=>t.cat||''))].sort((a,b)=>(a||'\uffff').localeCompare(b||'\uffff'));
+    for(const c of [...rp.cats])if(!cs.includes(c))rp.cats.delete(c);
+    w.append(grp('Kategori (pilih satu atau lebih)',multi(rp.cats,cs.map(c=>[c,c||'Tanpa kategori']))));
+  }
+  w.append(grp('Status',chips([['all','Semua'],['belum','Belum selesai'],['selesai','Selesai']],v=>rp.status===v,v=>{rp.status=v})));
+  const n=rp.type==='kas'?kasPayload().rows.length:todoPayload().items.length;
+  const info=el('div','hint',n+(rp.type==='kas'?' baris rekening':' tugas')+' akan masuk ke laporan.');
+  const r=el('div','row'),dx=ib('dl','Unduh Excel','btn pri'),cp=ib('doc','Salin teks','btn');
+  dx.onclick=async()=>{
+    if(!n)return toast('Tidak ada data untuk pilihan ini');
+    try{toast('Menyiapkan Excel\u2026');const ex=await import('./export.js'),x=rp.type==='kas'?await ex.kasXlsx(kasPayload()):await ex.todoXlsx(todoPayload());
+      const d=await claude.use('downloads');if(!d)return toast('Unduhan belum tersedia');await d.save({filename:x.filename,data:x.data});toast('Excel diunduh')}catch(e){toast('Gagal membuat Excel')}};
+  cp.onclick=()=>{const t=repText();Promise.resolve(navigator.clipboard&&navigator.clipboard.writeText(t)).then(()=>{if(!navigator.clipboard)throw 0;toast('Teks laporan tersalin')}).catch(()=>{if(!w.querySelector('textarea')){const ta=el('textarea');ta.readOnly=true;ta.value=t;ta.style.minHeight='150px';w.append(ta);ta.select()}toast('Salin manual dari kotak teks')})};
+  r.append(dx,cp);
+  s3('Laporan & unduh',w,info,r,el('div','hint','File Excel siap cetak: kertas A4 landscape, judul tabel berulang di tiap halaman.'),back());
 }
 $('gear').onclick=menu;$('ov3').onclick=e=>{if(e.target===$('ov3'))$('ov3').classList.remove('show')};
 $('ta').onclick=()=>vt(()=>{an=true;scrollTo(0,0);view='attn';render()},'l');

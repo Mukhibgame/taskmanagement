@@ -237,3 +237,7 @@ body.ro .qb{display:none}
 
 /* keluar dari login: memudar sederhana */
 .login.leave{opacity:0;pointer-events:none;transition:opacity .25s ease}
+
+.pills.few .mp{flex:0 0 auto}
+
+.rl{font-size:12px;font-weight:700;color:var(--mute);margin-bottom:6px}.rchips{display:flex;flex-wrap:wrap;gap:8px}

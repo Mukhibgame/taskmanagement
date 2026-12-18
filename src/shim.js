@@ -82,7 +82,7 @@ ready.catch(() => {})
 
 const downloads = {
   save: async ({ filename, data }) => {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'text/csv;charset=utf-8' })); a.download = filename
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: /\.xlsx$/i.test(filename) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv;charset=utf-8' })); a.download = filename
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   },
 }

@@ -71,3 +71,9 @@ Setiap kali Anda mengubah tampilan dan deploy ulang, naikkan angka `V` di `publi
   aplikasi keluar sendiri dan menampilkan pesan di layar login. Lamanya diatur di `src/config.js` (`SESSION_HOURS`).
 - Pemeriksaan di atas berjalan di browser. Untuk penegakan di **server** (tidak bisa dilewati), jalankan `session_limit.sql` (opsional, uji dulu).
 - Tombol **Keluar** hanya mengeluarkan perangkat itu; perangkat lain tetap masuk.
+
+## Laporan Excel
+Pengaturan > **Laporan & unduh**: pilih Kas & Bank atau Tugas Lain, lalu periode, rekening/kategori tertentu, dan status.
+File .xlsx siap cetak (A4 landscape, judul tabel berulang, nomor halaman, warna status). Kas & Bank setahun berisi lembar
+**Matriks** (rekening x bulan) dan **Detail**; Tugas Lain berisi lembar **Belum selesai** dan **Selesai**.
+Library Excel (`exceljs`) hanya dimuat saat tombol unduh ditekan.
