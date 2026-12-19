@@ -4,7 +4,7 @@ const FM=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','Se
 const DEF=['BCA 4748','DNM Rp','DNM USD','BCA 8595','BCA 9666','Kas 1','Kas 2'];
 const SL={belum:'Belum diinput',proses:'Berjalan',selesai:'Selesai',kosong:'Belum dicatat'};
 const $=id=>document.getElementById(id),now=new Date();
-let db=null,tasks=new Map(),extra=[],year=now.getFullYear(),sel=now.getMonth(),view='month',fS='all',fA='all',q='',form={ds:{}},cc=false,first=true,mode='kas',docs=new Map(),openC=new Set(),openG=new Set(),pv='open',fI='',pSup='all',an=true,pf={},cfg={order:null,arch:[]},ro=false,loading=true,log=[],rf=null,me=null;
+let db=null,tasks=new Map(),extra=[],year=now.getFullYear(),sel=now.getMonth(),view='month',fS='all',fA='all',q='',form={ds:{}},cc=false,first=true,mode='kas',docs=new Map(),openC=new Set(),openG=new Set(),pv='open',fI='',pSup='all',an=true,pf={},cfg={order:null,arch:[]},ro=false,loading=true,log=[],rf=null,me=null,uapi=null;
 const IC={
 wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
 bank:'<path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/>',
@@ -25,6 +25,7 @@ dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"
 up:'<path d="m18 15-6-6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',
 arch:'<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
 bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
 inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>'};
 const svgs=(n,s=20)=>'<svg xmlns="http://www.w3.org/2000/svg" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>';
 const ib=(n,t,c)=>{const b=document.createElement('button');b.className=c;b.innerHTML=svgs(n,16);b.append(t);return b};
@@ -261,9 +262,28 @@ function install(){
   const li=t=>{const d=el('div','hint',t);d.style.fontSize='14px';return d};
   s3('Pasang aplikasi',li('Android / Chrome / Edge: buka menu \u22ee (titik tiga) lalu pilih "Instal aplikasi" atau "Tambahkan ke layar utama".'),li('iPhone / iPad (Safari): ketuk tombol Bagikan, lalu "Tambah ke Layar Utama".'),li('Setelah terpasang, aplikasi terbuka layar penuh dari ikon di layar utama.'),back());
 }
+const pwRows=()=>uapi&&uapi.changePassword?[mrow('lock','Ganti sandi',pwForm)]:[];
+function pwForm(){
+  const mk=(ph,ac)=>{const i=el('input');i.type='password';i.placeholder=ph;i.autocomplete=ac;i.style.width='100%';return i};
+  const o=mk('Sandi lama','current-password'),n1=mk('Sandi baru (minimal 8 karakter)','new-password'),n2=mk('Ulangi sandi baru','new-password');
+  const sh=el('label','ck'),cb=el('input');cb.type='checkbox';cb.onchange=()=>[o,n1,n2].forEach(i=>i.type=cb.checked?'text':'password');sh.append(cb,' Tampilkan sandi');
+  const err=el('div','hint');err.style.cssText='color:var(--belum);font-weight:700;min-height:18px';
+  const go=ib('check','Simpan sandi baru','btn pri');
+  go.onclick=async()=>{
+    err.textContent='';
+    if(!o.value)return err.textContent='Isi sandi lama dulu.';
+    if(n1.value.length<8)return err.textContent='Sandi baru minimal 8 karakter.';
+    if(n1.value===o.value)return err.textContent='Sandi baru harus berbeda dari sandi lama.';
+    if(n1.value!==n2.value)return err.textContent='Ulangi sandi baru dengan sama persis.';
+    go.disabled=true;const r=await uapi.changePassword(o.value,n1.value);go.disabled=false;
+    if(r.error)return err.textContent=r.error;
+    toast('Sandi berhasil diganti');menu();
+  };
+  s3('Ganti sandi',o,n1,n2,sh,err,go,el('div','hint','Setelah diganti, perangkat lain akan diminta login ulang dengan sandi baru.'),back());
+}
 const instRows=()=>standalone()?[]:[mrow('dl','Pasang aplikasi',install)];
 function menu(){
-  s3('Pengaturan',mrow('sliders','Kelola rekening',accMgr),mrow('clock','Riwayat perubahan',hist),mrow('doc','Laporan & unduh',report),mrow('bulb','Tema ikuti perangkat',()=>{setTh('');thmUI();toast('Tema mengikuti perangkat')}),...instRows(),el('div','hint',ro?'Anda dalam mode baca saja.':'Untuk PDF: tekan Ctrl+P (atau menu Cetak), lalu pilih Simpan sebagai PDF.'));
+  s3('Pengaturan',mrow('sliders','Kelola rekening',accMgr),mrow('clock','Riwayat perubahan',hist),mrow('doc','Laporan & unduh',report),...pwRows(),mrow('bulb','Tema ikuti perangkat',()=>{setTh('');thmUI();toast('Tema mengikuti perangkat')}),...instRows(),el('div','hint',ro?'Anda dalam mode baca saja.':'Untuk PDF: tekan Ctrl+P (atau menu Cetak), lalu pilih Simpan sebagai PDF.'));
 }
 function accMgr(){
   const list=allAcc(),w=el('div');
@@ -346,7 +366,7 @@ render();
 (async()=>{
   try{db=window.claude?await claude.use('db'):null}catch(e){db=null}
   if(!db){loading=false;$('banner').textContent='Penyimpanan online belum tersedia. Data hanya sementara di halaman ini.';render();return}
-  try{const u=await claude.use('user');if(u){ro=(await u.can('data.write'))===false;me=await u.me()}}catch(e){}
+  try{const u=await claude.use('user');if(u){uapi=u;ro=(await u.can('data.write'))===false;me=await u.me()}}catch(e){}
   document.body.classList.toggle('ro',ro);
   if(ro)$('banner').textContent='Mode baca saja: Anda bisa melihat progres, tetapi tidak mengubah data.';else $('banner').remove();
   const t10=setTimeout(()=>{loading=false;render()},10000);

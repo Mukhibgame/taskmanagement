@@ -80,6 +80,30 @@ async function boot() {
 const ready = boot()
 ready.catch(() => {})
 
+// Ganti sandi sendiri: sandi lama diverifikasi lewat klien terpisah (tidak mengganggu sesi saat ini)
+const pwError = m => {
+  m = (m || '').toLowerCase()
+  return m.includes('different') ? 'Sandi baru harus berbeda dari sandi lama.'
+    : m.includes('weak') || m.includes('pwned') || m.includes('known') ? 'Sandi terlalu mudah ditebak. Pilih yang lain.'
+    : m.includes('at least') || m.includes('short') ? 'Sandi terlalu pendek.'
+    : m.includes('rate') || m.includes('too many') ? 'Terlalu sering mencoba. Tunggu sebentar lalu ulangi.'
+    : 'Gagal mengganti sandi. Coba lagi.'
+}
+async function changePassword(oldPw, newPw) {
+  try {
+    const { data: u } = await sb.auth.getUser()
+    const email = u && u.user && u.user.email
+    if (!email) return { error: 'Sesi tidak valid. Keluar lalu masuk lagi.' }
+    const tmp = createClient(URL_, KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })
+    const chk = await tmp.auth.signInWithPassword({ email, password: oldPw })
+    if (chk.error) return { error: 'Sandi lama salah.' }
+    const up = await sb.auth.updateUser({ password: newPw })
+    if (up.error) return { error: pwError(up.error.message) }
+    try { await sb.auth.signOut({ scope: 'others' }) } catch (e) {}   // perangkat lain wajib login ulang dengan sandi baru
+    return { ok: true }
+  } catch (e) { return { error: 'Tidak ada koneksi. Coba lagi.' } }
+}
+
 const downloads = {
   save: async ({ filename, data }) => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: /\.xlsx$/i.test(filename) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv;charset=utf-8' })); a.download = filename
@@ -92,7 +116,7 @@ window.claude = {
     if (n === 'downloads') return downloads
     await ready
     if (n === 'db') return adapter.db
-    if (n === 'user') return { can: async () => profile.role !== 'atasan', me: async () => ({ name: nm(profile) }) }
+    if (n === 'user') return { can: async () => profile.role !== 'atasan', me: async () => ({ name: nm(profile) }), changePassword }
     return null
   },
 }

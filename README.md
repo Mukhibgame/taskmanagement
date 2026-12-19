@@ -77,3 +77,8 @@ Pengaturan > **Laporan & unduh**: pilih Kas & Bank atau Tugas Lain, lalu periode
 File .xlsx siap cetak (A4 landscape, judul tabel berulang, nomor halaman, warna status). Kas & Bank setahun berisi lembar
 **Matriks** (rekening x bulan) dan **Detail**; Tugas Lain berisi lembar **Belum selesai** dan **Selesai**.
 Library Excel (`exceljs`) hanya dimuat saat tombol unduh ditekan.
+
+## Ganti sandi
+Pengguna dapat mengganti sandinya sendiri di **Pengaturan > Ganti sandi** (sandi lama diverifikasi dulu, baru minimal 8 karakter).
+Setelah berhasil, perangkat lain otomatis diminta login ulang. Panjang minimal bawaan Supabase dapat diubah di
+Authentication > Sign In / Providers > Email. Jika ada yang lupa sandi lama, admin mengaturnya di Authentication > Users.
